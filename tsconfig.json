@@ -1,20 +1,16 @@
 {
   "compilerOptions": {
     "module": "commonjs",
-    "target": "es5",
+    "target": "ES2015",
     "strict": true,
     "noImplicitAny": false,
     "sourceMap": true,
-    "baseUrl": "./",
     "resolveJsonModule": true,
     "esModuleInterop": true,
+    "types": ["jest", "node"],
     "paths": {
-      "@/*": [
-        "app/*"
-      ]
+      "@/*": ["./app/*"]
     }
   },
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }
