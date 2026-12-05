@@ -18,6 +18,9 @@ export class GildedRose {
 
   constructor(items = [] as Array<Item>) {
     this.items = items;
+     if (items === null) {
+      throw new TypeError('The inventory must not be null.');
+   }
   }
 
   updateQuality() {
