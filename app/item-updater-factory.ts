@@ -3,11 +3,13 @@ import { ItemUpdater } from './item-updater';
 import { AgedBrieUpdater } from './aged-brie-updater';
 import { BackstagePassUpdater } from './backstage-pass-updater';
 import { NormalItemUpdater } from './normal-item-updater';
+import { ConjuredItemUpdater } from './conjured-item-updater';
 import { SulfurasUpdater } from './sulfuras-updater';
 
 const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE_PASS = 'Backstage passes to a TAFKAL80ETC concert';
+const CONJURED_PREFIX = 'Conjured';
 
 /**
  * Chooses the ItemUpdater matching an item.
@@ -16,6 +18,8 @@ export class ItemUpdaterFactory {
   // No prototype: an item named "constructor" or "toString" must not match an inherited property.
   private readonly updatersByName: { [name: string]: ItemUpdater } = Object.create(null);
   private readonly defaultUpdater: ItemUpdater = new NormalItemUpdater();
+  private readonly conjuredUpdater: ItemUpdater = new ConjuredItemUpdater();
+ 
 
   constructor() {
     this.updatersByName[AGED_BRIE] = new AgedBrieUpdater();
@@ -24,6 +28,11 @@ export class ItemUpdaterFactory {
   }
 
   updaterFor(item: Item): ItemUpdater {
-    return this.updatersByName[item.name] || this.defaultUpdater;
-  }
+    const updater = this.updatersByName[item.name];
+    if (updater) {
+     return updater;
+    }
+    return item.name.indexOf(CONJURED_PREFIX) === 0 ? this.conjuredUpdater : this.defaultUpdater;
+   }
+
 }

@@ -8,6 +8,7 @@ import { Item, GildedRose } from '@/gilded-rose';
 const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE = 'Backstage passes to a TAFKAL80ETC concert';
+const CONJURED = 'Conjured Mana Cake';
 const NORMAL = '+5 Dexterity Vest';
 
 function updateOnce(name: string, sellIn: number, quality: number): Item {
@@ -98,9 +99,28 @@ describe('Gilded Rose', () => {
       expectState(updateOnce(BACKSTAGE, 15, 50), 14, 50);
       expectState(updateOnce(BACKSTAGE, 10, 49), 9, 50);
       expectState(updateOnce(BACKSTAGE, 5, 48), 4, 50);
+   });
+  });
+  describe('Conjured items', () => {
+    it('lose two quality per day', () => {
+      expectState(updateOnce(CONJURED, 10, 20), 9, 18);
+    });
+
+    it('lose four quality once past the sell-by date', () => {
+      expectState(updateOnce(CONJURED, 0, 20), -1, 16);
+      expectState(updateOnce(CONJURED, -3, 20), -4, 16);
+    });
+
+    it('never have a negative quality', () => {
+      expectState(updateOnce(CONJURED, 5, 1), 4, 0);
+      expectState(updateOnce(CONJURED, 5, 0), 4, 0);
+      expectState(updateOnce(CONJURED, 0, 3), -1, 0);
+   });
+
+    it('are recognized by any name starting with Conjured', () => {
+      expectState(updateOnce('Conjured Elixir of the Mongoose', 5, 10), 4, 8);
     });
   });
-
   describe('inventory', () => {
     it('updates each item independently', () => {
       const items = [new Item(NORMAL, 10, 20), new Item(AGED_BRIE, 2, 0), new Item(SULFURAS, 0, 80)];
