@@ -28,42 +28,55 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (item.name != AGED_BRIE && item.name != BACKSTAGE_PASS) {
-        if (item.name != SULFURAS) {
-          this.decreaseQuality(item);
-        }
-      } else {
-        this.increaseQuality(item);
-        if (item.name == BACKSTAGE_PASS) {
-          if (item.sellIn < PASS_DOUBLE_BONUS_BELOW) {
-            this.increaseQuality(item);
-          }
-          if (item.sellIn < PASS_TRIPLE_BONUS_BELOW) {
-            this.increaseQuality(item);
-          }
-        }
-      }
-
-      if (item.name != SULFURAS) {
-        item.sellIn = item.sellIn - 1;
-      }
-
-      if (this.isExpired(item)) {
-        if (item.name != AGED_BRIE) {
-          if (item.name != BACKSTAGE_PASS) {
-            if (item.name != SULFURAS) {
-              this.decreaseQuality(item);
-            }
-          } else {
-            item.quality = MIN_QUALITY;
-          }
-        } else {
-          this.increaseQuality(item);
-        }
-      }
+      this.updateItem(item);
     }
 
     return this.items;
+  }
+
+  private updateItem(item: Item): void {
+    switch (item.name) {
+      case SULFURAS:
+        return; // never changes
+      case AGED_BRIE:
+        this.updateAgedBrie(item);
+        return;
+      case BACKSTAGE_PASS:
+        this.updateBackstagePass(item);
+        return;
+      default:
+        this.updateNormalItem(item);
+    }
+  }
+
+  private updateNormalItem(item: Item): void {
+    this.decreaseQuality(item);
+    item.sellIn = item.sellIn - 1;
+    if (this.isExpired(item)) {
+      this.decreaseQuality(item);
+    }
+  }
+
+  private updateAgedBrie(item: Item): void {
+    this.increaseQuality(item);
+    item.sellIn = item.sellIn - 1;
+    if (this.isExpired(item)) {
+      this.increaseQuality(item);
+    }
+  }
+
+  private updateBackstagePass(item: Item): void {
+    this.increaseQuality(item);
+    if (item.sellIn < PASS_DOUBLE_BONUS_BELOW) {
+      this.increaseQuality(item);
+    }
+    if (item.sellIn < PASS_TRIPLE_BONUS_BELOW) {
+      this.increaseQuality(item);
+    }
+    item.sellIn = item.sellIn - 1;
+    if (this.isExpired(item)) {
+      item.quality = MIN_QUALITY;
+    }
   }
 
   private isExpired(item: Item): boolean {
